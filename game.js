@@ -447,6 +447,7 @@ const player = {
   velX: 0, velZ: 0, bobCycle: 0, bobAmt: 0,
   health: 100, medkits: 3
 };
+let baseFov = (window.innerWidth / window.innerHeight) < 0.8 ? 100 : 80;
 const keys = {};
 let running = false;
 let time = 0;
@@ -728,9 +729,7 @@ function startGame(skipGesture) {
     if (isTouch) {
       const el = document.documentElement;
       if (el.requestFullscreen) {
-        el.requestFullscreen().then(() => {
-          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-        }).catch(() => {});
+        el.requestFullscreen().catch(() => {});
       }
     } else if (canvas.requestPointerLock) {
       const p = canvas.requestPointerLock();
@@ -1028,7 +1027,7 @@ function updateCamera(dt) {
   const bobY = Math.sin(player.bobCycle * 2) * 0.022 * player.bobAmt;
   camera.position.set(player.x + bobX, player.y + player.eyeCur + bobY, player.z);
   camera.rotation.set(player.pitch + recoilPitch, player.yaw + recoilYaw, 0);
-  const targetFov = scoped ? 30 : 80;
+  const targetFov = scoped ? (camera.aspect < 0.8 ? 38 : 30) : baseFov;
   camera.fov = lerp(camera.fov, targetFov, 1 - Math.exp(-11 * dt));
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
@@ -1065,6 +1064,7 @@ function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
+  baseFov = camera.aspect < 0.8 ? 100 : 80;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', onResize);

@@ -172,5 +172,9 @@ body.playing #startOverlay { display: none; }
   background: rgba(4,8,14,.96); font-size: clamp(22px, 6vw, 42px); font-weight: 700;
 }
 @media (orientation: portrait) {
-  #portraitHint { display: flex; }
+  #btnScope { right: clamp(78px, 22vmin, 200px); }
+  #btnReload { right: clamp(78px, 22vmin, 200px); }
+  #btnCrouch { right: clamp(128px, 34vmin, 320px); }
+  #btnProne { right: clamp(128px, 34vmin, 320px); }
+  #btnMedkit { right: clamp(128px, 34vmin, 320px); }
 }
