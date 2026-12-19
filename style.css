@@ -1,0 +1,176 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #0b1220; color: #fff;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+#app { position: fixed; inset: 0; overflow: hidden; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+
+#hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; transition: opacity .25s; }
+body.playing #hud { opacity: 1; }
+
+#crosshair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#crosshair i { position: absolute; display: block; background: rgba(255,255,255,.92); }
+#crosshair .t { width: 2px; height: 8px; left: -1px; top: -17px; }
+#crosshair .b { width: 2px; height: 8px; left: -1px; top: 9px; }
+#crosshair .l { width: 8px; height: 2px; left: -17px; top: -1px; }
+#crosshair .r { width: 8px; height: 2px; left: 9px; top: -1px; }
+#crosshair .dot { width: 3px; height: 3px; left: -1.5px; top: -1.5px; }
+body.scoped #crosshair { display: none; }
+
+#topLeft {
+  position: absolute; left: clamp(10px, 2vmin, 22px); top: clamp(10px, 2vmin, 22px);
+  font-size: clamp(11px, 1.8vmin, 16px); line-height: 1.5;
+  text-shadow: 0 1px 3px rgba(0,0,0,.85); background: rgba(0,0,0,.28);
+  padding: 8px 12px; border-radius: 8px; min-width: 160px;
+}
+#topLeft .line { white-space: nowrap; }
+#topLeft .small { font-size: .88em; opacity: .9; }
+#healthBar { width: 170px; height: 9px; border-radius: 5px; background: rgba(0,0,0,.55); margin: 4px 0 5px; overflow: hidden; }
+#healthFill { width: 100%; height: 100%; background: linear-gradient(90deg, #58e06c, #2ac24c); border-radius: 5px; transition: width .2s; }
+
+#topRight {
+  position: absolute; right: clamp(10px, 2vmin, 22px); top: clamp(10px, 2vmin, 22px);
+  text-align: right; text-shadow: 0 1px 3px rgba(0,0,0,.85); background: rgba(0,0,0,.28);
+  padding: 8px 12px; border-radius: 8px;
+}
+#ammo { font-size: clamp(20px, 3.6vmin, 38px); font-weight: 800; line-height: 1.1; }
+#weaponName { font-size: clamp(11px, 1.8vmin, 16px); opacity: .9; }
+
+#weaponBar {
+  position: absolute; left: 50%; bottom: clamp(6px, 1.2vmin, 14px); transform: translateX(-50%);
+  display: flex; gap: 5px; pointer-events: auto;
+}
+.wslot {
+  pointer-events: auto; border: 1px solid rgba(255,255,255,.18); border-radius: 5px;
+  background: rgba(0,0,0,.42); color: rgba(255,255,255,.88); font-size: clamp(10px, 1.55vmin, 14px);
+  padding: clamp(4px, .9vmin, 8px) clamp(7px, 1.4vmin, 13px); cursor: pointer; white-space: nowrap;
+  font-family: inherit; touch-action: manipulation;
+}
+.wslot.active { background: #ffb43d; color: #201500; border-color: #ffd27a; font-weight: 700; }
+.wslot.active { pointer-events: auto; }
+
+#toast {
+  position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
+  font-size: clamp(13px, 2.2vmin, 20px); color: #ffe07a; text-shadow: 0 1px 4px #000;
+  opacity: 0; transition: opacity .2s; white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+
+#hint {
+  position: absolute; left: clamp(10px, 2vmin, 22px); bottom: clamp(8px, 1.4vmin, 16px);
+  font-size: clamp(10px, 1.5vmin, 13px); color: rgba(255,255,255,.65);
+  text-shadow: 0 1px 3px #000;
+}
+body.touch #hint { display: none; }
+
+#settingsBtn {
+  position: absolute; z-index: 30; right: clamp(10px, 2vmin, 22px); top: clamp(76px, 11.5vmin, 122px);
+  display: none; pointer-events: auto; font-family: inherit; font-size: clamp(11px, 1.7vmin, 15px);
+  color: #eaf2ff; background: rgba(10,16,26,.6); border: 1px solid rgba(255,255,255,.3);
+  border-radius: 8px; padding: clamp(5px, 1vmin, 9px) clamp(10px, 1.8vmin, 16px);
+  cursor: pointer; touch-action: manipulation;
+}
+body.playing #settingsBtn { display: block; }
+body.settings #settingsBtn { display: none; }
+
+#settingsOverlay {
+  position: absolute; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center;
+  background: rgba(4, 8, 14, .78); padding: 20px;
+}
+body.settings #settingsOverlay { display: flex; }
+#settingsOverlay .panel {
+  width: min(420px, 88vw); background: #141d2b; border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px; padding: clamp(16px, 3vmin, 28px); text-align: center;
+  box-shadow: 0 18px 50px rgba(0,0,0,.5);
+}
+#settingsOverlay h2 { margin: 0 0 14px; font-size: clamp(20px, 3.2vmin, 28px); }
+#settingsOverlay .row { display: flex; justify-content: space-between; font-size: clamp(13px, 2vmin, 17px); margin-bottom: 8px; }
+#sensRange { width: 100%; accent-color: #ffb43d; height: 28px; }
+#settingsOverlay .small { margin: 10px 0 16px; }
+#settingsClose {
+  font-family: inherit; font-size: clamp(15px, 2.4vmin, 20px); font-weight: 700; color: #231600;
+  background: linear-gradient(180deg, #ffc35a, #f2a12c); border: 0; border-radius: 10px;
+  padding: clamp(8px, 1.5vmin, 13px) clamp(24px, 4vmin, 46px); cursor: pointer; touch-action: manipulation;
+}
+
+#scopeMask {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none; display: none;
+  background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 32vmin, rgba(0,0,0,.97) 33.5vmin, #000 100%);
+}
+body.scoped #scopeMask { display: block; }
+.scope-reticle {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to right, transparent calc(50% - .7px), rgba(0,0,0,.92) calc(50% - .7px), rgba(0,0,0,.92) calc(50% + .7px), transparent calc(50% + .7px)),
+    linear-gradient(to bottom, transparent calc(50% - .7px), rgba(0,0,0,.92) calc(50% - .7px), rgba(0,0,0,.92) calc(50% + .7px), transparent calc(50% + .7px));
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 29vmin, transparent 30vmin);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 29vmin, transparent 30vmin);
+}
+.scope-reticle::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; background: #ff3b2f;
+}
+
+#touchControls { position: absolute; inset: 0; z-index: 20; pointer-events: none; display: none; }
+body.touch.playing #touchControls { display: block; }
+#joystick {
+  position: absolute; left: clamp(14px, 4vmin, 46px); bottom: clamp(38px, 9vmin, 90px);
+  width: clamp(84px, 20vmin, 150px); height: clamp(84px, 20vmin, 150px); border-radius: 50%;
+  background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25);
+  pointer-events: auto; touch-action: none;
+}
+#stickKnob {
+  position: absolute; left: 50%; top: 50%; width: 40%; height: 40%; transform: translate(-50%, -50%);
+  border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 0 10px rgba(0,0,0,.35);
+}
+.rbtn {
+  position: absolute; display: flex; align-items: center; justify-content: center; text-align: center;
+  border-radius: 50%; background: rgba(12,16,24,.58); border: 2px solid rgba(255,255,255,.5);
+  color: #fff; font-weight: 700; font-size: clamp(11px, 1.9vmin, 17px); line-height: 1.1;
+  pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+  text-shadow: 0 1px 2px #000;
+}
+.rbtn:active { background: rgba(255,255,255,.22); }
+#btnFire { right: clamp(14px, 4.5vmin, 52px); bottom: clamp(54px, 12vmin, 115px); width: clamp(64px, 15vmin, 108px); height: clamp(64px, 15vmin, 108px); font-size: clamp(15px, 3vmin, 24px); border-color: rgba(255,150,70,.9); background: rgba(80,35,12,.66); }
+#btnScope { right: clamp(70px, 19vmin, 180px); bottom: clamp(58px, 13vmin, 125px); width: clamp(44px, 9.5vmin, 72px); height: clamp(44px, 9.5vmin, 72px); border-color: rgba(80,160,255,.9); }
+#btnReload { right: clamp(70px, 19vmin, 180px); bottom: clamp(110px, 24vmin, 225px); width: clamp(40px, 8.2vmin, 62px); height: clamp(40px, 8.2vmin, 62px); font-size: clamp(10px, 1.7vmin, 15px); }
+#btnJump { right: clamp(14px, 4.5vmin, 52px); bottom: clamp(120px, 26vmin, 245px); width: clamp(40px, 8.2vmin, 62px); height: clamp(40px, 8.2vmin, 62px); }
+#btnSwitch { right: clamp(14px, 4.5vmin, 52px); bottom: clamp(170px, 37vmin, 345px); width: clamp(38px, 7.8vmin, 58px); height: clamp(38px, 7.8vmin, 58px); font-size: clamp(10px, 1.6vmin, 14px); }
+#btnCrouch { right: clamp(116px, 31vmin, 290px); bottom: clamp(36px, 8vmin, 78px); width: clamp(38px, 7.8vmin, 58px); height: clamp(38px, 7.8vmin, 58px); }
+#btnProne { right: clamp(116px, 31vmin, 290px); bottom: clamp(86px, 18vmin, 170px); width: clamp(38px, 7.8vmin, 58px); height: clamp(38px, 7.8vmin, 58px); }
+#btnMedkit { right: clamp(116px, 31vmin, 290px); bottom: clamp(136px, 28vmin, 260px); width: clamp(38px, 7.8vmin, 58px); height: clamp(38px, 7.8vmin, 58px); border-color: rgba(100,230,130,.9); font-size: clamp(10px, 1.6vmin, 14px); }
+
+#startOverlay {
+  position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: clamp(8px, 1.6vmin, 18px);
+  background: radial-gradient(circle at 50% 35%, rgba(40,64,96,.94), rgba(6,10,18,.97));
+  padding: 20px 6vw;
+}
+body.playing #startOverlay { display: none; }
+#startOverlay h1 { margin: 0; font-size: clamp(30px, 6.4vmin, 64px); letter-spacing: .08em; }
+#startOverlay .sub { margin: 0; font-size: clamp(13px, 2.2vmin, 20px); color: #b8c8dd; }
+#startOverlay .controls {
+  font-size: clamp(11px, 1.75vmin, 16px); line-height: 1.8; color: #d6e2f0;
+  background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08); border-radius: 10px;
+  padding: clamp(8px, 1.6vmin, 18px) clamp(12px, 2.4vmin, 28px); max-width: 760px;
+}
+#startBtn {
+  font-family: inherit; font-size: clamp(18px, 3.1vmin, 26px); font-weight: 700; color: #231600;
+  background: linear-gradient(180deg, #ffc35a, #f2a12c); border: 0; border-radius: 12px;
+  padding: clamp(10px, 2vmin, 18px) clamp(26px, 5vmin, 54px); cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0,0,0,.35); touch-action: manipulation;
+}
+#startBtn:active { transform: translateY(1px); }
+.small { font-size: clamp(10px, 1.55vmin, 13px); color: #8fa2b8; }
+
+#portraitHint {
+  position: absolute; inset: 0; z-index: 120; display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; text-align: center;
+  background: rgba(4,8,14,.96); font-size: clamp(22px, 6vw, 42px); font-weight: 700;
+}
+@media (orientation: portrait) {
+  #portraitHint { display: flex; }
+}

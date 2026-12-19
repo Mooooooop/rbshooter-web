@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>环境测试场 · 手机网页版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="canvas"></canvas>
+  <div id="scopeMask"><div class="scope-reticle"></div></div>
+  <div id="hud">
+    <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+    <div id="topLeft">
+      <div class="line">姿态：<span id="stance">站立</span></div>
+      <div class="line">生命 <span id="hp">100</span></div>
+      <div id="healthBar"><div id="healthFill"></div></div>
+      <div class="line small">医疗包 ×<span id="medkits">3</span></div>
+    </div>
+    <div id="topRight">
+      <div id="ammo">30 / 150</div>
+      <div id="weaponName">步枪</div>
+    </div>
+    <div id="weaponBar"></div>
+    <div id="toast"></div>
+    <div id="hint">点击画面锁定鼠标 · Esc 退出锁定</div>
+  </div>
+  <button id="settingsBtn">设置</button>
+  <div id="settingsOverlay">
+    <div class="panel">
+      <h2>设置</h2>
+      <div class="row"><span>视角灵敏度</span><span id="sensValue">1.00</span></div>
+      <input id="sensRange" type="range" min="0.4" max="2.5" step="0.05" value="1">
+      <p class="small">鼠标和触屏共用；开镜时会自动降低。数值会保存在本机浏览器。</p>
+      <button id="settingsClose">继续游戏</button>
+    </div>
+  </div>
+  <div id="touchControls">
+    <div id="joystick"><div id="stickKnob"></div></div>
+    <div class="rbtn" id="btnFire">开火</div>
+    <div class="rbtn" id="btnScope">开镜</div>
+    <div class="rbtn" id="btnReload">换弹</div>
+    <div class="rbtn" id="btnJump">跳</div>
+    <div class="rbtn" id="btnSwitch">切枪</div>
+    <div class="rbtn" id="btnCrouch">蹲</div>
+    <div class="rbtn" id="btnProne">趴</div>
+    <div class="rbtn" id="btnMedkit">医疗</div>
+  </div>
+  <div id="startOverlay">
+    <h1>环境测试场</h1>
+    <p class="sub">手机网页版 · 第一人称环境与武器手感测试</p>
+    <div class="controls">
+      <div>电脑：WASD 移动 · 鼠标瞄准 · 左键开火 · 右键开镜 · 1-6 切武器</div>
+      <div>手机：左摇杆移动 · 右侧滑动看视角 · 右下圆形按键开火/开镜/换弹等</div>
+      <div>C 下蹲 · Z 趴下 · Space 跳跃 · R 换弹 · Shift 冲刺</div>
+      <div>刀：向前捅刺</div>
+      <div>右上角「设置」可按需调整视角灵敏度</div>
+    </div>
+    <button id="startBtn">点击开始（请横屏）</button>
+    <p class="small">手机请保持横屏并打开自动旋转；电脑用鼠标点击画面锁定视角</p>
+  </div>
+  <div id="portraitHint">
+    <div>请把手机横过来</div>
+    <div class="small">横屏后自动进入</div>
+  </div>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
